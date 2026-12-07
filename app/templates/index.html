@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+{% block head %}{% if working %}<meta http-equiv="refresh" content="20">{% endif %}{% endblock %}
+{% block header_meta %}
+<span class="meta">Koszt Claude w tym miesiącu: ${{ "%.2f"|format(month_cost) }}</span>
+<span class="meta">Auto-generowanie:
+  {% if auto %}włączone (czeka max {{ cfg.schedule.buffer }}, do {{ cfg.schedule.max_per_day }} nowych dziennie){% else %}wyłączone{% endif %}</span>
+<span class="meta">Upload przez API: {% if cfg.youtube.upload_enabled %}włączony{% else %}wyłączony (ręczny){% endif %}</span>
+{% endblock %}
+{% block content %}
+
+<h2>Do przeglądu ({{ ready|length }})</h2>
+{% if ready %}
+<div class="grid">
+  {% for v in ready %}
+  <div class="card">
+    <a href="/video/{{ v.id }}"><img class="thumb" src="/media/{{ v.id }}/thumbnail.jpg" alt=""></a>
+    <p style="margin:10px 0 4px"><a href="/video/{{ v.id }}">{{ v.title }}</a></p>
+    <div class="muted">#{{ v.id }} · {{ v.duration_sec|minutes }} min · {{ v.created_at[:16] }}{% if v.demo %} · demo{% endif %}</div>
+    <div class="row" style="margin-top:10px">
+      <a class="btn" href="/video/{{ v.id }}">Obejrzyj</a>
+      <form class="inline" method="post" action="/video/{{ v.id }}/approve"><button class="ok">Zatwierdź</button></form>
+      <form class="inline" method="post" action="/video/{{ v.id }}/reject"><button class="bad">Odrzuć</button></form>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% else %}<p class="empty">Nic nie czeka na przegląd.</p>{% endif %}
+
+<h2>Zatwierdzone: do wrzucenia na YouTube ({{ approved|length }})</h2>
+{% if approved %}
+<div class="card">
+<table>
+  <tr><th>Publikacja</th><th>Tytuł</th><th>Długość</th><th></th></tr>
+  {% for v in approved %}
+  <tr>
+    <td style="white-space:nowrap">{{ v.publish_at or "-" }}</td>
+    <td><a href="/video/{{ v.id }}">{{ v.title }}</a>{% if v.error %}<div class="error">{{ v.error }}</div>{% endif %}</td>
+    <td>{{ v.duration_sec|minutes }}</td>
+    <td style="white-space:nowrap">
+      {% if v.status == "uploading" %}<span class="badge generating">wysyłanie…</span>
+      {% else %}<a class="btn" href="/video/{{ v.id }}">Pobierz i kopiuj opis</a>{% endif %}
+    </td>
+  </tr>
+  {% endfor %}
+</table>
+</div>
+{% else %}<p class="empty">Brak zatwierdzonych filmów.</p>{% endif %}
+
+<h2>W trakcie</h2>
+{% if working %}
+<div class="card">
+<table>
+  {% for v in working %}
+  <tr><td>#{{ v.id }}</td><td><span class="badge {{ v.status }}">{{ v.status_label }}</span></td>
+      <td>{{ v.title or v.topic or "temat wybierze Claude" }}</td><td class="muted">{{ v.stage }}</td></tr>
+  {% endfor %}
+</table>
+<p class="muted">Strona odświeża się sama co 20 s. Jeden 25-minutowy film powstaje zwykle w 15-40 minut (najdłużej trwa narracja).</p>
+</div>
+{% else %}<p class="empty">Nic się teraz nie generuje.</p>{% endif %}
+
+<h2>Nowy film teraz</h2>
+<div class="card">
+<form method="post" action="/generate">
+  <label for="topic">Temat (opcjonalnie, po angielsku lub polsku; puste = Claude wybierze sam)</label>
+  <input type="text" id="topic" name="topic" placeholder="np. a night train through snowy mountains">
+  <div class="row" style="margin-top:12px">
+    <button class="primary">Generuj</button>
+    <label style="margin:0"><input type="checkbox" name="demo" value="1"> tryb demo (krótka przykładowa historia, bez kosztów)</label>
+  </div>
+</form>
+</div>
+
+<h2>Opublikowane</h2>
+{% if published %}
+<div class="card"><table>
+  {% for v in published %}
+  <tr><td style="white-space:nowrap">{{ v.publish_at or v.updated_at[:16] }}</td>
+      <td><a href="/video/{{ v.id }}">{{ v.title }}</a></td>
+      <td>{% if v.youtube_url %}<a href="{{ v.youtube_url }}" target="_blank" rel="noopener">YouTube</a>{% endif %}</td></tr>
+  {% endfor %}
+</table></div>
+{% else %}<p class="empty">Jeszcze nic.</p>{% endif %}
+
+<h2>Odrzucone i błędy</h2>
+{% if other %}
+<div class="card"><table>
+  {% for v in other %}
+  <tr>
+    <td>#{{ v.id }}</td>
+    <td><span class="badge {{ v.status }}">{{ v.status_label }}</span></td>
+    <td><a href="/video/{{ v.id }}">{{ v.title or v.topic or "(bez tytułu)" }}</a>
+        {% if v.error %}<div class="error">{{ v.error }}</div>{% endif %}</td>
+    <td style="white-space:nowrap">
+      <form class="inline" method="post" action="/video/{{ v.id }}/retry"><button>Spróbuj ponownie</button></form>
+      <form class="inline" method="post" action="/video/{{ v.id }}/delete" onsubmit="return confirm('Usunąć film i jego pliki?')"><button class="bad">Usuń</button></form>
+    </td>
+  </tr>
+  {% endfor %}
+</table></div>
+{% else %}<p class="empty">Brak.</p>{% endif %}
+
+{% endblock %}

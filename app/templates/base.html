@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+{% block head %}{% endblock %}
+<title>{{ cfg.channel.name }} · studio</title>
+<style>
+  :root {
+    --bg: #0d1020; --panel: #161a2e; --panel2: #1d2240; --line: #2a3054;
+    --text: #e8e6f2; --muted: #9a9cb8; --accent: #b9a7ff; --ok: #7fd1a8; --warn: #ffcf7a; --bad: #ff8f9a;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.5 "Segoe UI", system-ui, sans-serif; }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  header { padding: 18px 24px; border-bottom: 1px solid var(--line); display: flex; gap: 24px; align-items: baseline; flex-wrap: wrap; }
+  header h1 { margin: 0; font: 600 20px Georgia, serif; letter-spacing: .02em; }
+  header .meta { color: var(--muted); font-size: 13px; }
+  main { max-width: 1180px; margin: 0 auto; padding: 20px 16px 60px; }
+  h2 { font: 600 16px "Segoe UI", sans-serif; margin: 28px 0 10px; color: var(--accent); text-transform: uppercase; letter-spacing: .08em; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
+  .thumb { width: 100%; aspect-ratio: 16/9; object-fit: cover; border-radius: 6px; display: block; background: #000; }
+  .muted { color: var(--muted); font-size: 13px; }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .badge { display: inline-block; padding: 1px 8px; border-radius: 99px; font-size: 12px; background: var(--panel2); border: 1px solid var(--line); }
+  .badge.ready { color: var(--warn); } .badge.approved, .badge.published { color: var(--ok); }
+  .badge.failed, .badge.rejected { color: var(--bad); } .badge.generating, .badge.queued { color: var(--accent); }
+  button, .btn { font: inherit; font-size: 14px; padding: 6px 14px; border-radius: 7px; border: 1px solid var(--line);
+                 background: var(--panel2); color: var(--text); cursor: pointer; display: inline-block; }
+  button:hover, .btn:hover { border-color: var(--accent); text-decoration: none; }
+  button.primary { background: #5b4bc4; border-color: #6d5cd8; }
+  button.ok { background: #245c45; border-color: #2f7a5b; }
+  button.bad { background: #5c2430; border-color: #7a2f3e; }
+  input[type=text], input[type=url], input[type=datetime-local], textarea {
+    width: 100%; font: inherit; color: var(--text); background: #0f1326; border: 1px solid var(--line); border-radius: 7px; padding: 7px 10px; }
+  textarea { resize: vertical; }
+  label { display: block; margin: 12px 0 4px; color: var(--muted); font-size: 13px; }
+  table { width: 100%; border-collapse: collapse; }
+  td, th { padding: 8px 6px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+  th { color: var(--muted); font-weight: 500; font-size: 13px; }
+  form.inline { display: inline; }
+  .error { color: var(--bad); font-size: 13px; white-space: pre-wrap; }
+  .empty { color: var(--muted); font-style: italic; }
+  .two { display: grid; grid-template-columns: 1.4fr 1fr; gap: 18px; }
+  @media (max-width: 860px) { .two { grid-template-columns: 1fr; } }
+  video { width: 100%; border-radius: 8px; background: #000; }
+  .story p { margin: 0 0 10px; }
+</style>
+</head>
+<body>
+<header>
+  <h1><a href="/" style="color:inherit">{{ cfg.channel.name }}</a> <span class="muted">studio</span></h1>
+  {% block header_meta %}{% endblock %}
+</header>
+<main>
+{% block content %}{% endblock %}
+</main>
+<script>
+function copyField(id, btn) {
+  const el = document.getElementById(id);
+  const text = el.value !== undefined ? el.value : el.textContent;
+  const done = () => { const t = btn.textContent; btn.textContent = "Skopiowano"; setTimeout(() => btn.textContent = t, 1400); };
+  if (navigator.clipboard && window.isSecureContext) {
+    navigator.clipboard.writeText(text).then(done);
+  } else {
+    el.focus(); el.select(); document.execCommand("copy"); done();
+  }
+}
+</script>
+</body>
+</html>

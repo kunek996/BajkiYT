@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% block header_meta %}<span class="meta"><a href="/">← wszystkie filmy</a></span>{% endblock %}
+{% block content %}
+<div class="row" style="margin-bottom:12px">
+  <span class="badge {{ v.status }}">{{ v.status_label }}</span>
+  <span class="muted">#{{ v.id }} · utworzony {{ v.created_at[:16] }} · {{ v.duration_sec|minutes }} min
+    · koszt ${{ "%.3f"|format(v.cost_usd) }}{% if v.demo %} · demo{% endif %}</span>
+  {% if v.stage %}<span class="muted">· {{ v.stage }}</span>{% endif %}
+</div>
+{% if v.error %}<p class="error">{{ v.error }}</p>{% endif %}
+
+<div class="two">
+  <div>
+    {% if has_video %}
+    <video controls preload="metadata" poster="/media/{{ v.id }}/thumbnail.jpg" src="/media/{{ v.id }}/video.mp4"></video>
+    <div class="row" style="margin-top:10px">
+      <a class="btn" href="/media/{{ v.id }}/video.mp4?download=1">Pobierz film (mp4)</a>
+      <a class="btn" href="/media/{{ v.id }}/thumbnail.jpg?download=1">Pobierz miniaturę</a>
+    </div>
+    <h2>Miniatura</h2>
+    <img class="thumb" src="/media/{{ v.id }}/thumbnail.jpg" alt="">
+    {% else %}
+    <p class="empty">Plik wideo jeszcze nie istnieje.</p>
+    {% endif %}
+
+    {% if story %}
+    <h2>Tekst historii</h2>
+    <details class="card"><summary>Pokaż ({{ story.scenes|length }} scen)</summary>
+      <div class="story" style="margin-top:12px">
+      {% for sc in story.scenes %}
+        <p class="muted">Scena {{ loop.index }}: {{ sc.setting }}, {{ sc.time_of_day }}, {{ sc.weather }}</p>
+        {% for para in sc.narration.split("\n\n") %}<p>{{ para }}</p>{% endfor %}
+      {% endfor %}
+      </div>
+    </details>
+    {% endif %}
+  </div>
+
+  <div>
+    <div class="card">
+      <div class="row">
+        {% if v.status == "ready" %}
+          <form class="inline" method="post" action="/video/{{ v.id }}/approve"><button class="ok">Zatwierdź</button></form>
+          <form class="inline" method="post" action="/video/{{ v.id }}/reject"><button class="bad">Odrzuć</button></form>
+        {% elif v.status == "approved" %}
+          <form class="inline" method="post" action="/video/{{ v.id }}/unapprove"><button>Cofnij zatwierdzenie</button></form>
+        {% endif %}
+        {% if v.status in ("failed", "rejected") %}
+          <form class="inline" method="post" action="/video/{{ v.id }}/retry"><button>Wygeneruj nowy</button></form>
+        {% endif %}
+        {% if v.status != "generating" %}
+          <form class="inline" method="post" action="/video/{{ v.id }}/delete" onsubmit="return confirm('Usunąć film i jego pliki?')"><button class="bad">Usuń</button></form>
+        {% endif %}
+      </div>
+
+      <form method="post" action="/video/{{ v.id }}/save">
+        <label for="title">Tytuł <button type="button" onclick="copyField('title', this)">Kopiuj</button></label>
+        <input type="text" id="title" name="title" maxlength="100" value="{{ v.title }}">
+        <label for="description">Opis <button type="button" onclick="copyField('description', this)">Kopiuj</button></label>
+        <textarea id="description" name="description" rows="10">{{ v.description }}</textarea>
+        <label for="tags">Tagi, po przecinku <button type="button" onclick="copyField('tags', this)">Kopiuj</button></label>
+        <textarea id="tags" name="tags" rows="3">{{ v.tags|join(", ") }}</textarea>
+        <label for="publish_at">Data publikacji {% if not v.publish_at %}(proponowana: {{ suggested }}, ustawi się przy zatwierdzeniu){% endif %}</label>
+        <input type="datetime-local" id="publish_at" name="publish_at" value="{{ v.publish_at|replace(' ', 'T') }}">
+        <div style="margin-top:12px"><button class="primary">Zapisz zmiany</button></div>
+      </form>
+    </div>
+
+    {% if v.status in ("approved", "published") %}
+    <div class="card" style="margin-top:14px">
+      {% if v.status == "approved" %}
+      <p style="margin-top:0"><b>Jak wrzucić ręcznie</b></p>
+      <ol class="muted" style="padding-left:18px">
+        <li>Pobierz film i miniaturę (przyciski po lewej).</li>
+        <li>YouTube Studio → Utwórz → Prześlij film.</li>
+        <li>Wklej tytuł, opis i tagi (przyciski „Kopiuj”), wgraj miniaturę.</li>
+        <li>„Nie, to nie są treści przeznaczone dla dzieci”.</li>
+        <li>Na końcu wybierz „Zaplanuj” i ustaw datę: <b>{{ v.publish_at }}</b>.</li>
+      </ol>
+      {% endif %}
+      <form method="post" action="/video/{{ v.id }}/published">
+        <label for="youtube_url">Link do filmu na YouTube (opcjonalnie)</label>
+        <input type="url" id="youtube_url" name="youtube_url" value="{{ v.youtube_url }}" placeholder="https://youtu.be/...">
+        <div style="margin-top:10px"><button class="ok">{% if v.status == "approved" %}Oznacz jako opublikowany{% else %}Zapisz link{% endif %}</button></div>
+      </form>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

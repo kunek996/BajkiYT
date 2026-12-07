@@ -1,0 +1,30 @@
+{
+  "title": "The Lamplighter's Cottage by the Lake | Calm Sleep Story for Grown Ups",
+  "description": "Tonight we walk slowly down a quiet path to a small cottage by a still lake, where a fire is already glowing and the kettle is warm.\n\nThis is a short demo story used to test the video pipeline.",
+  "tags": ["sleep story", "bedtime story for adults", "calm story", "lake", "cozy cottage"],
+  "thumbnail_text": "The Quiet Lake",
+  "palette": "indigo",
+  "scenes": [
+    {
+      "narration": "Hello, and welcome. Settle into your bed and let your shoulders grow heavy. Take a slow breath in, and let it out even more slowly.\n\nTonight we begin on a narrow path that winds between soft hills. The air is cool and smells of pine and rain that has only just stopped.",
+      "setting": "hills",
+      "time_of_day": "night",
+      "weather": "mist",
+      "moon": "crescent"
+    },
+    {
+      "narration": "The path leads down to a lake as still as a sheet of glass. The moon rests on the water, and a small cottage waits at the edge, with one warm window glowing.\n\nYou can hear the gentle lapping of water against the old wooden jetty. Each little wave is softer than the one before.",
+      "setting": "lake",
+      "time_of_day": "night",
+      "weather": "clear",
+      "moon": "full"
+    },
+    {
+      "narration": "Inside, the fire is low and golden. You sit in a deep armchair with a woollen blanket across your knees, and the warmth slowly fills your hands and feet.\n\nOutside, the lake is quiet. The night is quiet. And you are quiet too. Sleep well.",
+      "setting": "village",
+      "time_of_day": "night",
+      "weather": "clear",
+      "moon": "full"
+    }
+  ]
+}

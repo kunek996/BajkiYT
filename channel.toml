@@ -1,0 +1,95 @@
+# Ustawienia kanału i produkcji filmów.
+# Po zmianie zrestartuj narzędzie (start.ps1 albo restart zadania w Harmonogramie).
+
+[channel]
+# Nazwa kanału - trafia do promptu i do opisu filmu.
+name = "Quiet Hours"
+# Dodatkowe wskazówki dla autora historii (po angielsku), np. stały bohater, styl, motywy.
+style_notes = """
+Cozy, gentle and slightly nostalgic. Settings are peaceful places: quiet villages, lakeside cabins,
+old libraries, night trains, lighthouses, mountain inns, gardens after rain.
+The listener is invited to imagine themselves there. Second person ("you") is welcome.
+"""
+# Stopka doklejana do każdego opisu na YouTube.
+description_footer = """
+Get comfortable, dim the lights and let the story carry you towards sleep.
+
+New sleep stories every evening. Subscribe if you'd like to fall asleep with us again tomorrow.
+
+This story was written with the help of AI and is narrated with a synthetic voice.
+"""
+
+[story]
+# Model Claude, który pisze historie.
+model = "claude-opus-5-5"
+# low | medium | high - wyższy poziom = staranniejsze historie, ale wyższy koszt.
+effort = "medium"
+# Docelowa długość narracji w minutach.
+target_minutes = 25
+# Ile scen (= ile obrazów) w filmie.
+scenes = 10
+# Ile słów na minutę faktycznie wypowiada lektor (z pauzami). Służy do liczenia długości tekstu.
+words_per_minute = 115
+# Ceny Claude w USD za milion tokenów (do szacowania kosztów w panelu).
+price_input_per_mtok = 4.0
+price_output_per_mtok = 20.0
+
+[voice]
+# Pliki modelu Kokoro (pobiera je setup.ps1).
+model_file = "models/kokoro-v1.0.onnx"
+voices_file = "models/voices-v1.0.bin"
+# Głosy: bm_george, bm_fable, bm_lewis (męskie brytyjskie), bf_emma, bf_isabella (żeńskie brytyjskie),
+#        af_heart, af_bella, am_michael (amerykańskie).
+voice = "bm_george"
+# Tempo mowy: 1.0 = normalne, mniej = wolniej.
+speed = 0.85
+# Pauzy w sekundach.
+sentence_pause = 0.7
+paragraph_pause = 1.8
+scene_pause = 3.5
+
+[ambience]
+# Tło dźwiękowe generowane przez program: rain | waves | pad | none
+type = "rain"
+# Głośność tła względem lektora w dB (bardziej ujemna = ciszej).
+volume_db = -17
+# Opcjonalnie: folder z własną muzyką (mp3/wav/m4a/ogg), np. z biblioteki audio YouTube.
+# Jeśli ustawiony i niepusty, zamiast generowanego tła używany jest losowy utwór z folderu.
+music_dir = ""
+
+[video]
+width = 1920
+height = 1080
+fps = 24
+# Długość przenikania między obrazami (s).
+crossfade = 4.0
+# Sekundy samego tła przed i po narracji.
+intro_seconds = 6
+outro_seconds = 25
+# Czcionka do tytułów i miniatur. Puste = Georgia z Windows (C:\Windows\Fonts).
+font_file = ""
+font_bold_file = ""
+# Czy zostawiać pliki pośrednie (obrazy scen, wav). false oszczędza miejsce.
+keep_intermediate = false
+
+[schedule]
+# Czy narzędzie ma samo generować nowe filmy.
+auto_generate = true
+# Ile filmów ma czekać (do przeglądu + zatwierdzone, jeszcze nieopublikowane).
+buffer = 5
+# Limit nowych filmów na dobę (chroni przed kosztami przy błędach).
+max_per_day = 2
+# Co ile minut sprawdzać, czy trzeba coś wygenerować.
+check_every_minutes = 20
+# Proponowana godzina publikacji i odstęp w dniach między filmami.
+publish_time = "21:00"
+publish_every_days = 1
+
+[youtube]
+# Automatyczny upload przez YouTube Data API po zatwierdzeniu.
+# Bez audytu Google filmy z API są blokowane jako prywatne - zostaw false, dopóki nie przejdziesz audytu.
+upload_enabled = false
+client_secrets_file = "secrets/client_secret.json"
+token_file = "secrets/youtube_token.json"
+category_id = "24"
+default_language = "en"
